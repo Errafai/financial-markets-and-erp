@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Indicateurs : liste colorée -->
+    <record id="view_ews_indicateur_tree" model="ir.ui.view">
+        <field name="name">cours.ews.indicateur.tree</field>
+        <field name="model">cours.ews.indicateur</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="niveau == 'rouge'"
+                  decoration-warning="niveau == 'orange'"
+                  decoration-success="niveau == 'vert'">
+                <field name="date"/>
+                <field name="correlation_moyenne"/>
+                <field name="covar_systeme"/>
+                <field name="score_anomalie"/>
+                <field name="alerte_ia"/>
+                <field name="niveau" widget="badge"
+                       decoration-success="niveau == 'vert'"
+                       decoration-warning="niveau == 'orange'"
+                       decoration-danger="niveau == 'rouge'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Indicateur : formulaire avec bandeau de couleur et chatter -->
+    <record id="view_ews_indicateur_form" model="ir.ui.view">
+        <field name="name">cours.ews.indicateur.form</field>
+        <field name="model">cours.ews.indicateur</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="ROUGE" bg_color="text-bg-danger"
+                            invisible="niveau != 'rouge'"/>
+                    <widget name="web_ribbon" title="ORANGE" bg_color="text-bg-warning"
+                            invisible="niveau != 'orange'"/>
+                    <widget name="web_ribbon" title="VERT" bg_color="text-bg-success"
+                            invisible="niveau != 'vert'"/>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="niveau" widget="badge"
+                                   decoration-success="niveau == 'vert'"
+                                   decoration-warning="niveau == 'orange'"
+                                   decoration-danger="niveau == 'rouge'"/>
+                            <field name="alerte_ia"/>
+                        </group>
+                        <group>
+                            <field name="correlation_moyenne"/>
+                            <field name="covar_systeme"/>
+                            <field name="score_anomalie"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Kanban groupé par niveau : trois colonnes vert / orange / rouge -->
+    <record id="view_ews_indicateur_kanban" model="ir.ui.view">
+        <field name="name">cours.ews.indicateur.kanban</field>
+        <field name="model">cours.ews.indicateur</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="niveau" create="false" group_create="false">
+                <field name="niveau"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <strong><field name="date"/></strong>
+                            <div>Corrélation : <field name="correlation_moyenne"/></div>
+                            <div>Anomalie IA : <field name="score_anomalie"/></div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Courbe de la corrélation moyenne -->
+    <record id="view_ews_indicateur_graph" model="ir.ui.view">
+        <field name="name">cours.ews.indicateur.graph</field>
+        <field name="model">cours.ews.indicateur</field>
+        <field name="arch" type="xml">
+            <graph type="line">
+                <field name="date" interval="week"/>
+                <field name="correlation_moyenne" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_ews_indicateur_search" model="ir.ui.view">
+        <field name="name">cours.ews.indicateur.search</field>
+        <field name="model">cours.ews.indicateur</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="date"/>
+                <filter name="recent" string="30 derniers jours"
+                        domain="[('date', '&gt;=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <filter name="rouge" string="Rouge" domain="[('niveau', '=', 'rouge')]"/>
+                <filter name="alerte_ia" string="Alerte IA" domain="[('alerte_ia', '=', True)]"/>
+                <group expand="0" string="Grouper par">
+                    <filter name="group_niveau" string="Niveau" context="{'group_by': 'niveau'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Banques : classement systémique -->
+    <record id="view_ews_banque_tree" model="ir.ui.view">
+        <field name="name">cours.ews.banque.tree</field>
+        <field name="model">cours.ews.banque</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="rang"/>
+                <field name="name"/>
+                <field name="ticker"/>
+                <field name="covar_distress"/>
+                <field name="covar_normal"/>
+                <field name="delta_covar"/>
+                <field name="date_calcul"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_ews_banque_form" model="ir.ui.view">
+        <field name="name">cours.ews.banque.form</field>
+        <field name="model">cours.ews.banque</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="ticker"/>
+                        <field name="covar_distress"/>
+                        <field name="covar_normal"/>
+                        <field name="delta_covar"/>
+                        <field name="rang"/>
+                        <field name="date_calcul"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Configuration : seuils et bouton de recalcul -->
+    <record id="view_ews_config_form" model="ir.ui.view">
+        <field name="name">cours.ews.config.form</field>
+        <field name="model">cours.ews.config</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_recalculer" type="object"
+                            string="Recalculer les niveaux" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group string="Feux tricolores">
+                        <field name="name"/>
+                        <field name="seuil_orange_pct"/>
+                        <field name="seuil_rouge_pct"/>
+                        <field name="date_fin_calibrage"/>
+                        <field name="seuil_orange"/>
+                        <field name="seuil_rouge"/>
+                    </group>
+                    <group string="Intelligence artificielle">
+                        <field name="seuil_anomalie"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_ews_indicateur" model="ir.actions.act_window">
+        <field name="name">Indicateurs</field>
+        <field name="res_model">cours.ews.indicateur</field>
+        <field name="view_mode">kanban,tree,form,graph</field>
+        <field name="context">{'search_default_recent': 1}</field>
+    </record>
+
+    <record id="action_ews_banque" model="ir.actions.act_window">
+        <field name="name">Banques</field>
+        <field name="res_model">cours.ews.banque</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_ews_config" model="ir.actions.act_window">
+        <field name="name">Configuration</field>
+        <field name="res_model">cours.ews.config</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_ews_situation" model="ir.actions.server">
+        <field name="name">Situation actuelle</field>
+        <field name="model_id" ref="model_cours_ews_indicateur"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_situation_actuelle()</field>
+    </record>
+
+    <!-- Menus -->
+    <!-- Menus -->
+<menuitem id="menu_ews_root"
+          name="Early Warning System"
+          action="action_ews_import_wizard"
+          sequence="5"/>
+
+<menuitem id="menu_ews_import" name="Importer les données"
+          parent="menu_ews_root" action="action_ews_import_wizard" sequence="1"/>
+
+<menuitem id="menu_ews_situation" name="Situation actuelle"
+          parent="menu_ews_root" action="action_ews_situation" sequence="2"/>
+
+<menuitem id="menu_ews_indicateurs" name="Indicateurs"
+          parent="menu_ews_root" action="action_ews_indicateur" sequence="3"/>
+
+<menuitem id="menu_ews_banques" name="Banques"
+          parent="menu_ews_root" action="action_ews_banque" sequence="4"/>
+
+<menuitem id="menu_ews_config" name="Configuration"
+          parent="menu_ews_root" action="action_ews_config" sequence="5"/>
+</odoo>
