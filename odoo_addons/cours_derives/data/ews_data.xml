@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="ews_config_defaut" model="cours.ews.config">
+        <field name="name">Paramètres EWS</field>
+        <field name="date_fin_calibrage">2025-12-15</field>
+    </record>
+
+    <record id="ews_banque_atw" model="cours.ews.banque">
+        <field name="name">Attijariwafa Bank</field>
+        <field name="ticker">ATW</field>
+    </record>
+
+    <record id="ews_banque_bcp" model="cours.ews.banque">
+    <field name="name">Banque Centrale Populaire</field>
+    <field name="ticker">BCP</field>
+</record>
+
+<record id="ews_banque_boa" model="cours.ews.banque">
+    <field name="name">Bank of Africa</field>
+    <field name="ticker">BOA</field>
+</record>
+
+<record id="ews_banque_cih" model="cours.ews.banque">
+    <field name="name">CIH Bank</field>
+    <field name="ticker">CIH</field>
+</record>
+
+<record id="ews_banque_cdm" model="cours.ews.banque">
+    <field name="name">Crédit du Maroc</field>
+    <field name="ticker">CDM</field>
+</record>
+
+    <!-- BCP : Banque Centrale Populaire / BOA : Bank of Africa /
+        CIH : CIH Bank / CDM : Crédit du Maroc -->
+
+</odoo>
