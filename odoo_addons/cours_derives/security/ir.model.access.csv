@@ -1,3 +1,7 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_forward,cours.forward,model_cours_forward,base.group_user,1,1,1,1
 access_option,cours.option,model_cours_option,base.group_user,1,1,1,1
+access_ews_config,cours.ews.config,model_cours_ews_config,base.group_user,1,1,1,1
+access_ews_banque,cours.ews.banque,model_cours_ews_banque,base.group_user,1,1,1,1
+access_ews_indicateur,cours.ews.indicateur,model_cours_ews_indicateur,base.group_user,1,1,1,1
+access_ews_import_wizard,cours.ews.import.wizard,model_cours_ews_import_wizard,base.group_user,1,1,1,1

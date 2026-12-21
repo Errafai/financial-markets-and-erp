@@ -9,7 +9,7 @@ import pandas as pd
 from arch import arch_model
 from scipy.stats import jarque_bera
 from statsmodels.stats.diagnostic import acorr_ljungbox
-
+from arch import arch_model
 
 @dataclass
 class GARCHResult:
